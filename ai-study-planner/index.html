@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study Planner + Timetable Generator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div class="brand-text">
+        <h1>Study Planner</h1>
+        <p>Drag • Balance • Export • Repeat</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn ghost" id="toggleWeekBtn" title="Toggle Weekly View">
+        <span class="icon">📅</span>
+        Weekly
+      </button>
+
+      <button class="btn ghost" id="darkModeBtn" title="Toggle Dark Mode">
+        <span class="icon">🌙</span>
+        Dark
+      </button>
+
+      <button class="btn" id="autoBalanceBtn" title="Auto Balanced Schedule">
+        <span class="icon">⚡</span>
+        Auto Balance
+      </button>
+
+      <button class="btn ghost" id="clearBtn" title="Clear Timetable">
+        <span class="icon">🧹</span>
+        Clear
+      </button>
+
+      <button class="btn ghost" id="exportPngBtn" title="Export as PNG">
+        <span class="icon">🖼️</span>
+        PNG
+      </button>
+
+      <button class="btn ghost" id="exportPdfBtn" title="Export as PDF">
+        <span class="icon">📄</span>
+        PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: Subjects + settings -->
+    <aside class="panel">
+      <div class="panel-header">
+        <h2>Subjects</h2>
+        <p class="muted">Drag a subject onto any slot.</p>
+      </div>
+
+      <form id="subjectForm" class="subject-form">
+        <div class="field">
+          <label>Subject name</label>
+          <input id="subjectName" type="text" placeholder="e.g., CSE 116 • DSA" maxlength="26" required />
+        </div>
+
+        <div class="field row">
+          <div>
+            <label>Color</label>
+            <input id="subjectColor" type="color" value="#7c3aed" />
+          </div>
+
+          <div>
+            <label>Hours / week</label>
+            <input id="subjectHours" type="number" min="1" max="20" value="4" />
+          </div>
+        </div>
+
+        <button class="btn full" type="submit">
+          <span class="icon">➕</span>
+          Add subject
+        </button>
+      </form>
+
+      <div class="subjects" id="subjectsList" aria-label="Subjects list"></div>
+
+      <div class="panel-divider"></div>
+
+      <div class="panel-header">
+        <h2>Smart settings</h2>
+        <p class="muted">Used by Auto Balance.</p>
+      </div>
+
+      <div class="settings">
+        <div class="field row">
+          <div>
+            <label>Start time</label>
+            <select id="startTime">
+              <option value="08:00">08:00</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+            </select>
+          </div>
+          <div>
+            <label>End time</label>
+            <select id="endTime">
+              <option value="18:00">18:00</option>
+              <option value="19:00">19:00</option>
+              <option value="20:00">20:00</option>
+              <option value="21:00">21:00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field row">
+          <div>
+            <label>Slot length</label>
+            <select id="slotLength">
+              <option value="60">60 min</option>
+              <option value="45">45 min</option>
+              <option value="30">30 min</option>
+            </select>
+          </div>
+          <div>
+            <label>Daily cap</label>
+            <select id="dailyCap">
+              <option value="4">4 slots/day</option>
+              <option value="5">5 slots/day</option>
+              <option value="6">6 slots/day</option>
+              <option value="8">8 slots/day</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hint">
+          <strong>Tip:</strong> Add “hours/week” per subject, then click <em>Auto Balance</em>.
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Timetable -->
+    <section class="board-wrap">
+      <div class="board-header">
+        <div>
+          <h2>Your Weekly Timetable</h2>
+          <p class="muted">Drop subjects into slots. Click a slot to clear it.</p>
+        </div>
+        <div class="stats" id="stats">
+          <div class="chip"><span class="dot"></span><span id="statFilled">0</span> filled</div>
+          <div class="chip"><span class="dot"></span><span id="statTotal">0</span> total</div>
+          <div class="chip"><span class="dot"></span>autosave on</div>
+        </div>
+      </div>
+
+      <!-- Export area -->
+      <div class="board" id="timetableExportArea">
+        <div class="board-title">
+          <div>
+            <h3 id="boardTitle">Weekly Study Plan</h3>
+            <p class="muted" id="boardSubtitle">Balanced for focus + consistency</p>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="timetable" id="timetable" aria-label="Weekly timetable grid"></div>
+      </div>
+
+      <p class="tiny muted center">
+        Built with HTML • CSS • JS | Drag-drop + LocalStorage + Export
+      </p>
+    </section>
+  </main>
+
+  <!-- Export libs -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
