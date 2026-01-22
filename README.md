@@ -1,4 +1,5 @@
-# 🧠 AI Study Planner & Timetable Generator
+
+<img width="2527" height="1335" alt="image" src="https://github.com/user-attachments/assets/f34e6775-6321-43ab-9497-e1d3dc55b5ed" /># 🧠 AI Study Planner & Timetable Generator
 
 A responsive, frontend-only **AI-inspired study planner** that helps students create, organize, and balance their weekly study schedules using an interactive timetable.
 
@@ -102,4 +103,3 @@ Computer Science Undergraduate
 ---
 
 ⭐ Feel free to star the repository if you find this project useful.
-<img width="2527" height="1335" alt="image" src="https://github.com/user-attachments/assets/f34e6775-6321-43ab-9497-e1d3dc55b5ed" />
